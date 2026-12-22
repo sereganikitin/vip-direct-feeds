@@ -5,7 +5,7 @@ from pathlib import Path
 
 SOURCES = (
     ("https://vipcoll.ru/feed.xml", "vipcoll-direct.yml", "Чемоданы", True),
-    ("https://www.vip-collection.ru/yml.xml", "vip-collection-direct.yml", "Чемоданы, кейс-пилоты", False),
+    ("https://www.vip-collection.ru/yml.xml", "vip-collection-direct.yml", None, None),
 )
 THREE_PIECE_SET = re.compile(
     r"\b(?:комплект|набор)\b.{0,30}\b(?:3(?:[-‑–]х)?|тр[её]х)\s*(?:штук|предмет|чемодан)",
@@ -25,10 +25,13 @@ def filtered_feed(url, category_name, keep_sets):
         category.get("id")
         for category in shop.findall("categories/category")
         if category.text == category_name
-    ]
+    ] if category_name else [None]
     offers = shop.find("offers")
     if offers is None or not offers.findall("offer"):
         raise ValueError(f"No offers in source feed {url}")
+
+    if category_name is None:
+        return ET.ElementTree(catalog)
 
     for offer in offers.findall("offer"):
         if offer.findtext("categoryId") == category_id:
